@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interclasare – animație</title>
+<style>
+:root{--bg:#f7f7f4;--card:#fff;--tx:#1d1d1b;--mu:#6b6b66;--bd:#d8d8d2;--a:#2a6fdb;--b:#d9731a;--c:#1f9d62;--hl:#fff3b0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222428;--tx:#ececea;--mu:#9a9a95;--bd:#3a3d42;--a:#6aa3ff;--b:#ffa04d;--c:#4cd08c;--hl:#4a4320;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+.w{max-width:960px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}
+p.s{margin:0 0 14px;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text]{flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace}
+button{padding:7px 13px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button:hover{background:var(--hl)}button.p{background:var(--a);color:#fff;border-color:var(--a)}
+button:disabled{opacity:.4;cursor:default}
+.lab{font-weight:600;margin:6px 0 2px}
+.arr{overflow-x:auto;padding-bottom:4px}
+.cells{display:flex;gap:4px;min-height:74px;align-items:flex-start}
+.cell{width:46px;flex:none;text-align:center}
+.box{height:42px;border:2px solid var(--bd);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:ui-monospace,Menlo,monospace;transition:all .25s}
+.ix{font-size:12px;color:var(--mu)}
+.ptr{height:20px;font-size:13px;font-weight:700}
+.A .box{border-color:var(--a)}.B .box{border-color:var(--b)}.C .box{border-color:var(--c)}
+.cell.done .box{opacity:.3}
+.cell.cmp .box{background:var(--hl);transform:translateY(-3px)}
+.cell.empty .box{border-style:dashed;border-color:var(--bd);color:transparent}
+.cell.last .box{background:var(--c);color:#fff;transform:scale(1.1)}
+.vars{display:flex;gap:10px;flex-wrap:wrap;font-family:ui-monospace,Menlo,monospace}
+.vars span{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:3px 10px}
+.msg{min-height:48px;font-size:17px}
+pre{margin:0;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+pre div{padding:0 8px;border-radius:5px;white-space:pre}
+pre div.on{background:var(--hl);font-weight:700}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.g{grid-template-columns:1fr}}
+label{color:var(--mu);font-size:14px}
+</style></head><body><div class="w">
+<h1>Interclasarea a două tablouri ordonate</h1>
+<p class="s">Complexitate O(n + m) – fiecare element este copiat o singură dată în c[].</p>
+
+<div class="card">
+<div class="row"><label for="ia" style="min-width:34px"><b style="color:var(--a)">a[]</b></label><input id="ia" type="text" value="1, 4, 7, 10, 15"></div>
+<div class="row" style="margin-top:8px"><label for="ib" style="min-width:34px"><b style="color:var(--b)">b[]</b></label><input id="ib" type="text" value="2, 3, 8, 12, 20, 25">
+<button id="ap" class="p">Aplică</button><button id="rn">Aleatoriu</button></div>
+<div id="note" class="ix" style="margin-top:6px"></div>
+</div>
+
+<div class="g">
+<div>
+<div class="card">
+<div class="lab" style="color:var(--a)">a[] <span class="ix">(n = <span id="vn"></span>)</span></div><div class="arr"><div id="pa" class="cells"></div></div>
+<div class="lab" style="color:var(--b)">b[] <span class="ix">(m = <span id="vm"></span>)</span></div><div class="arr"><div id="pb" class="cells"></div></div>
+<div class="lab" style="color:var(--c)">c[] <span class="ix">(p = n + m = <span id="vp"></span>)</span></div><div class="arr"><div id="pc" class="cells"></div></div>
+</div>
+<div class="card"><div class="vars"><span>i = <b id="si"></b></span><span>j = <b id="sj"></b></span><span>p = <b id="sp"></b></span></div>
+<div id="msg" class="msg" style="margin-top:10px"></div></div>
+</div>
+<div class="card"><pre id="code"></pre></div>
+</div>
+
+<div class="card"><div class="row">
+<button id="rs">⏮ Reset</button><button id="bk">◀ Înapoi</button><button id="pl" class="p">▶ Redare</button><button id="nx">Pas ▶</button>
+<label style="margin-left:auto">Viteză <input id="sv" type="range" min="1" max="10" value="5"></label>
+<span id="cnt" class="ix"></span>
+</div></div>
+</div>
+<script>
+const L=["int i = 0, j = 0;  p = 0;","while(i < n && j < m)","    if(a[i] < b[j])","        c[p++] = a[i++];","    else","        c[p++] = b[j++];","while(i < n)","    c[p++] = a[i++];","while(j < m)","    c[p++] = b[j++];"];
+const $=id=>document.getElementById(id);
+$("code").innerHTML=L.map((t,k)=>`<div id="l${k}">${t.replace(/</g,"&lt;")}</div>`).join("");
+let A,B,S,k=0,timer=null;
+function parse(s){return s.split(/[\s,;]+/).filter(x=>x!==""&&!isNaN(x)).map(Number).slice(0,12)}
+function build(){
+ const a=A,b=B,n=a.length,m=b.length;let i=0,j=0,c=[];S=[];
+ const push=(line,msg,x={})=>S.push(Object.assign({i,j,c:c.slice(),line,msg},x));
+ push(0,"Inițializare: i = 0, j = 0, p = 0. Cele două tablouri sunt ordonate crescător.");
+ while(i<n&&j<m){
+  const ta=a[i]<b[j];
+  push(2,`Comparăm a[${i}] = ${a[i]} cu b[${j}] = ${b[j]}: ${a[i]} < ${b[j]} este <b>${ta?"adevărat":"fals"}</b>, deci alegem valoarea din ${ta?"a[]":"b[]"}.`,{cmp:true});
+  if(ta){c.push(a[i]);push(3,`Copiem ${a[i]} în c[${c.length-1}] și avansăm i.`,{last:c.length-1,src:"A",from:i});i++;}
+  else{c.push(b[j]);push(5,`Copiem ${b[j]} în c[${c.length-1}] și avansăm j.`,{last:c.length-1,src:"B",from:j});j++;}
+  S[S.length-1].i=i;S[S.length-1].j=j;
+ }
+ push(1,`Condiția i < n && j < m este falsă: ${i>=n?"a[] a fost parcurs complet":"b[] a fost parcurs complet"}.`);
+ while(i<n){c.push(a[i]);push(7,`Adăugăm restul din a[]: ${a[i]} în c[${c.length-1}].`,{last:c.length-1,src:"A",from:i});i++;S[S.length-1].i=i;}
+ while(j<m){c.push(b[j]);push(9,`Adăugăm restul din b[]: ${b[j]} în c[${c.length-1}].`,{last:c.length-1,src:"B",from:j});j++;S[S.length-1].j=j;}
+ push(-1,`Gata! c[] are p = n + m = ${n+m} elemente, ordonate crescător.`,{done:true});
+}
+function cells(el,arr,cls,st,ptrs,opt){
+ el.innerHTML=arr.map((v,x)=>{
+  let c="cell "+cls+(st.done&&0?"":"");
+  if(opt.dim&&x<opt.dim)c+=" done";
+  if(opt.cmp===x)c+=" cmp";
+  if(opt.last===x)c+=" last";
+  if(v===null)c+=" empty";
+  return `<div class="${c}"><div class="ptr" style="color:var(--${cls.toLowerCase()})">${ptrs[x]||""}</div><div class="box">${v===null?"":v}</div><div class="ix">${x}</div></div>`}).join("");
+}
+function draw(){
+ const s=S[k],n=A.length,m=B.length;
+ $("vn").textContent=n;$("vm").textContent=m;$("vp").textContent=n+m;
+ const pa={},pb={};pa[s.i]="i ▼";pb[s.j]="j ▼";
+ const hasCmp=s.cmp;
+ cells($("pa"),A,"A",s,pa,{dim:s.i-(s.src==="A"&&s.last!==undefined?0:0),cmp:hasCmp&&s.i<n?s.i:-1});
+ cells($("pb"),B,"B",s,pb,{dim:s.j,cmp:hasCmp&&s.j<m?s.j:-1});
+ const c=[];for(let x=0;x<n+m;x++)c.push(x<s.c.length?s.c[x]:null);
+ cells($("pc"),c,"C",s,{},{last:s.last});
+ $("si").textContent=s.i;$("sj").textContent=s.j;$("sp").textContent=s.c.length;
+ $("msg").innerHTML=s.msg;
+ L.forEach((_,x)=>$("l"+x).classList.toggle("on",x===s.line));
+ $("cnt").textContent=`pas ${k+1} / ${S.length}`;
+ $("bk").disabled=k===0;$("rs").disabled=k===0;$("nx").disabled=k===S.length-1;
+ if(k===S.length-1)stop();
+}
+function stop(){clearInterval(timer);timer=null;$("pl").textContent="▶ Redare"}
+function play(){
+ if(timer){stop();return}
+ if(k===S.length-1)k=0,draw();
+ $("pl").textContent="⏸ Pauză";
+ timer=setInterval(()=>{if(k<S.length-1){k++;draw()}else stop()},2100-$("sv").value*190);
+}
+$("sv").oninput=()=>{if(timer){stop();play()}};
+$("pl").onclick=play;
+$("nx").onclick=()=>{stop();if(k<S.length-1){k++;draw()}};
+$("bk").onclick=()=>{stop();if(k>0){k--;draw()}};
+$("rs").onclick=()=>{stop();k=0;draw()};
+function apply(){
+ stop();A=parse($("ia").value);B=parse($("ib").value);
+ let note="";const so=x=>x.slice().sort((p,q)=>p-q);
+ if(A.join()!==so(A).join()||B.join()!==so(B).join()){note="Tablourile trebuie să fie ordonate crescător – le-am sortat automat.";A=so(A);B=so(B)}
+ if(!A.length||!B.length){note="Introdu cel puțin un număr în fiecare tablou.";A=A.length?A:[1];B=B.length?B:[2]}
+ $("ia").value=A.join(", ");$("ib").value=B.join(", ");$("note").textContent=note+(A.length>=12||B.length>=12?" (maximum 12 elemente pe tablou)":"");
+ build();k=0;draw();
+}
+$("ap").onclick=apply;
+$("rn").onclick=()=>{const r=()=>{const q=3+Math.floor(Math.random()*5);return Array.from({length:q},()=>1+Math.floor(Math.random()*40)).sort((x,y)=>x-y).join(", ")};$("ia").value=r();$("ib").value=r();apply()};
+apply();
+</script></body></html>
